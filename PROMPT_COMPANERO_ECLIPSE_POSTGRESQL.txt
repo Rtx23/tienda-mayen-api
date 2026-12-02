@@ -1,0 +1,27 @@
+PROMPT PARA PEGAR EN EL ASISTENTE DEL WORKSPACE DE TU COMPAÑERO
+
+Quiero que dejes funcionando este proyecto Tienda MAYEN en MI equipo, usando Eclipse, Java 21 y mi PostgreSQL existente. Trabaja en el workspace actual; no uses rutas ni credenciales del equipo de origen. Lee primero AGENTS.md si existe y README.md.
+
+1. Localiza el proyecto real por pom.xml (Spring Boot, artifactId gestion), mvnw.cmd, frontend y src/main/resources. Si hay varias copias, compara su contenido y consulta cuál usar antes de cambiar una arbitrariamente. Conserva mis cambios locales.
+
+2. Comprueba Java 21, Eclipse y el servicio PostgreSQL instalado. NO instales, reinstales ni actualices PostgreSQL, no borres bases y no cambies la contraseña del servidor. Si no lo encuentras, pide la ubicación o avísame qué falta. Para Java o Eclipse ausentes, identifica lo necesario y utiliza solo fuentes oficiales si autorizo su instalación. No hace falta Node para ejecutar la interfaz ya compilada; Node 24 solo es necesario si se decide modificar/recompilar Angular.
+
+3. Revisa la configuración de conexión. Usa mi host, puerto, usuario y contraseña locales. Si falta la contraseña, indícame cómo guardarla directamente en config/postgres-local.properties, copiando la plantilla .example; no la escribas en documentos públicos, comandos de Git ni archivos compartidos. El archivo privado debe permanecer ignorado por Git. No reutilices una contraseña del proyecto de origen. Comprueba posibles variables DB_URL, DB_USER y DB_PASSWORD para evitar configuraciones contradictorias.
+
+4. Usa una base de laboratorio tienda_mayenm de MI instalación. Comprueba primero si existe y qué datos contiene. Si no existe, créala con el usuario autorizado. Si contiene datos ajenos o importantes, pide elegir otra base antes de iniciar Hibernate con ddl-auto=update. No uses create-drop, no ejecutes las colecciones de limpieza y no restaures copias sobre bases existentes. Configura la URL jdbc:postgresql://localhost:5432/tienda_mayenm ajustando host/puerto/nombre si mi instalación es diferente.
+
+5. Comprueba que la conexión PostgreSQL funciona sin mostrar la contraseña. Ejecuta las pruebas Maven con Java 21. Usa el perfil de tests del repositorio (H2 aislada); no fuerces postgres en las pruebas. Si falla una dependencia o la compilación, diagnostica y corrige el problema conservando la funcionalidad.
+
+6. Importa la carpeta que contiene pom.xml en Eclipse mediante File > Import > Maven > Existing Maven Projects. Configura JDK 21, ejecuta Maven > Update Project y crea/ajusta una ejecución Java Application para com.tienda.gestion.GestionApplication. En Program arguments coloca:
+   --spring.profiles.active=demo,postgres
+   Directorio de trabajo: la carpeta del proyecto que contiene pom.xml y config.
+   No guardes contraseñas en un archivo .launch compartido.
+   Si dispones de control de Eclipse, realiza y verifica la importación. Si no tienes control de su interfaz, prepara los archivos necesarios y dame los pasos exactos que debo completar; no afirmes que Eclipse está configurado si no lo comprobaste.
+
+7. Comprueba el puerto 8080 antes de iniciar. No cierres otros procesos sin identificarlos. Evita iniciar el mismo proyecto dos veces. Si debe usarse otro puerto, configura server.port y actualiza las instrucciones de acceso. Inicia GestionApplication en Eclipse y comprueba el mensaje Started GestionApplication y que los perfiles activos incluyen demo y postgres. El perfil demo es solo para esta demostración local, no para publicar en Internet.
+
+8. Abre http://localhost:8080/ (o el puerto acordado). Angular ya está en src/main/resources/static. Prueba login y consultas con las cuentas de laboratorio admin/admin123, editor/editor123 y lector/lector123 si no se cambiaron. No restablezcas una cuenta existente para forzar esos valores. Comprueba que administrador ve Empleados y que lector no puede acceder a esa sección. Las operaciones de prueba que creen datos deben usar registros claramente identificados y mi autorización; no hace falta eliminar nada para demostrar el arranque.
+
+9. Confirma que se usa PostgreSQL, no H2: revisa la configuración efectiva y la conexión a la base acordada. No expongas tokens en capturas. La página debe mostrar mensajes comprensibles; los códigos HTTP quedan en la API/Network/Postman y los eventos de seguridad en logs/security.log. Ese archivo no debe subirse al repositorio.
+
+10. Al terminar, informa la ubicación del proyecto, la configuración de Eclipse, la URL, la base elegida, las verificaciones realizadas y qué queda pendiente. Deja instrucciones para volver a iniciar y detener la aplicación. No publiques cambios en Git ni despliegues en Internet; el objetivo es que funcione localmente desde Eclipse con PostgreSQL.
