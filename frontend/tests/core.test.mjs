@@ -7,7 +7,7 @@ import {HttpClient,HttpErrorResponse} from '@angular/common/http';
 import {Router} from '@angular/router';
 import {of,throwError} from 'rxjs';
 import {AuthService} from '../.test-build/auth.service.js';
-import {authGuard,salesGuard} from '../.test-build/guards.js';
+import {authGuard,salesGuard,adminGuard} from '../.test-build/guards.js';
 import {authInterceptor} from '../.test-build/auth.interceptor.js';
 import {StoreService} from '../.test-build/store.service.js';
 import {totalCart,stockLabel,imageFor} from '../.test-build/ui.js';
@@ -66,9 +66,9 @@ test('validación de producto rechaza campos inválidos',()=>{
  const valid={nombre:'Arroz',precio:5.5,stock:20,stockMinimo:5,fechaVencimiento:'2027-12-31'};assert.deepEqual(productErrors(valid),[]);
  for(const change of [{nombre:'   '},{precio:0},{precio:1.234},{precio:NaN},{stock:1.5},{stockMinimo:-1},{fechaVencimiento:'2027-02-30'},{fechaVencimiento:''}])assert.ok(productErrors({...valid,...change}).length);
 });
-test('errores HTTP explican el problema y conservan el detalle del servidor',()=>{
+test('errores muestran mensajes claros sin detalles internos',()=>{
  for(const status of [0,400,401,403,404,409])assert.ok(errorMessage({status}).length>15);
- assert.equal(errorMessage({status:409,error:{mensaje:'Stock insuficiente'}}),'Stock insuficiente');
+ assert.equal(errorMessage({status:409,error:{mensaje:'El nombre de usuario ya está registrado. Elige otro.'}}),'El nombre de usuario ya está registrado. Elige otro.');
 });
 test('401 deja un aviso visible para volver a iniciar sesión',async()=>{
  const {auth,injector}=setup();await auth.login('admin','fixture');
@@ -81,4 +81,32 @@ test('un fallo pendiente de otra sesión no contamina la sesión nueva',async()=
  const {Subject}=await import('rxjs');const delayed=new Subject();
  const {auth,store}=setup('LECTOR',{get:()=>delayed});await auth.login('lector','fixture');const pending=store.refresh();
  auth.logout();delayed.error(new HttpErrorResponse({status:403}));await pending;assert.equal(store.error(),'');
+});
+
+test('consulta por ID usa el backend y conserva el 404',async()=>{
+ const calls=[];const {store}=setup('LECTOR',{get:url=>{calls.push(url);return throwError(()=>new HttpErrorResponse({status:404,error:{mensaje:'Producto inexistente'}}));}});
+ await assert.rejects(store.product(999),e=>e.status===404);assert.deepEqual(calls,['/api/productos/999']);
+});
+test('mensajes no muestran codigos ni detalles tecnicos del servidor',()=>{
+ for(const status of [400,401,403,404,409,500]){const text=errorMessage({status,error:{mensaje:'SQL SELECT secret',detail:'trace'},message:'internal'});assert.ok(!/HTTP|SQL|SELECT|trace|internal|400|401|403|404|409|500/.test(text));}
+ assert.ok(!errorMessage({status:0}).includes('HTTP 0'));
+});
+
+// La autorización visual complementa la autorización real de Spring Security.
+test('solo administrador puede abrir empleados',async()=>{
+ for(const role of ['ADMIN','EDITOR','LECTOR']){
+  const {auth,injector}=setup(role);await auth.login('usuario','fixture');
+  const result=runInInjectionContext(injector,()=>adminGuard({},{}));
+  if(role==='ADMIN')assert.equal(result,true);else assert.deepEqual(result,['/inicio']);
+ }
+});
+test('validacion de empleados bloquea roles elevados y claves fuera del limite BCrypt',async()=>{
+ const {employeeErrors}=await import('../.test-build/employees.service.js');
+ const valid={username:'maria.ventas',password:'Fixture123!',rol:'EDITOR'};
+ assert.deepEqual(employeeErrors(valid),[]);
+ for(const value of [{...valid,rol:'ADMIN'},{...valid,password:'corta'},{...valid,password:'á'.repeat(37)},{...valid,username:'CON ESPACIOS'}])assert.ok(employeeErrors(value).length);
+});
+
+test('la navegacion publicada no contiene comprobaciones tecnicas',()=>{
+ for(const file of ['src/app/app.routes.ts','src/app/pages/shell.component.html'])assert.ok(!readFileSync(file,'utf8').includes('comprobaciones'));
 });

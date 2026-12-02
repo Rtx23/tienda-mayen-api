@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, copyFileSync, writeFileSync, readFileSync, cpSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, copyFileSync, writeFileSync, readFileSync, cpSync, unlinkSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname, relative } from 'node:path';
 const project=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
@@ -16,5 +16,9 @@ let html=readFileSync(resolve(source,'index.html'),'utf8');
 for(const name of entries)html=html.replaceAll('"'+name+'"','"/assets/angular/'+name+'"');
 writeFileSync(resolve(target,'index.html'),html);
 writeFileSync(resolve(bundles,'manifest.json'),JSON.stringify({framework:'Angular',bundles:entries},null,2));
+// Eliminar solo bundles generados obsoletos, después de publicar el índice nuevo.
+for(const name of readdirSync(bundles)){
+ if(/^(main|styles|polyfills|chunk)-[A-Za-z0-9_-]+\.(js|css)(\.map)?$/.test(name)&&!entries.includes(name))unlinkSync(resolve(bundles,name));
+}
 console.log('Angular publicado en '+relative(project,target)+'. Reiniciar gestion para abrirlo en el puerto 8080.');
 

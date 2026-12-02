@@ -97,6 +97,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/ventas", "/api/ventas/*").hasAnyRole("EDITOR", "ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/ventas").hasAnyRole("EDITOR", "ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/admin/datos-comerciales").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/admin/empleados").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/admin/empleados").hasRole("ADMIN")
                 .anyRequest().denyAll())
 
             // Devuelve respuestas controladas cuando falta autenticación o permiso.

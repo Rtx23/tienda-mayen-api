@@ -24,6 +24,11 @@ import org.springframework.security.access.AccessDeniedException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(com.tienda.gestion.application.exception.EmpleadoDuplicadoException.class)
+    public ResponseEntity<ErrorResponse> empleadoDuplicado(com.tienda.gestion.application.exception.EmpleadoDuplicadoException ex) {
+        return error(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
     /**
      * Maneja los casos en que no se encuentra una venta.
      *

@@ -5,4 +5,5 @@ import java.util.Optional;
 
 public interface UsuarioJpaRepository extends JpaRepository<UsuarioEntity, Long> {
     Optional<UsuarioEntity> findByUsername(String username);
+    java.util.List<UsuarioEntity> findByRolIn(java.util.Collection<UsuarioEntity.Rol> roles, org.springframework.data.domain.Sort sort);
 }

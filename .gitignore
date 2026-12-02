@@ -52,3 +52,6 @@ frontend/.test-build/
 /scripts/reiniciar-apf3-postgres.ps1
 /scripts/verificar-apf3-api.ps1
 /scripts/evidencia-apf3-postgres.ps1
+
+# Registros operativos y auditoría de seguridad
+logs/

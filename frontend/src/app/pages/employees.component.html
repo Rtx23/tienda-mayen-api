@@ -1,0 +1,20 @@
+<section class="page-banner"><img src="/assets/images/catalogo-banner.png" alt=""><div><span class="eyebrow">ADMINISTRACIÓN</span><h2>Tu equipo, con el acceso adecuado</h2><p>Crea cuentas individuales y asigna las responsabilidades de cada empleado.</p></div></section>
+<div class="page-heading"><div><h1>Empleados</h1><p>Solo el administrador puede crear y consultar estas cuentas.</p></div></div>
+@if(notice()){<p class="notice" role="status">{{notice()}}</p>}
+<section class="panel" style="padding:1.5rem;margin-bottom:1.5rem"><h2>Crear empleado</h2>
+<form #form="ngForm" (ngSubmit)="save()">
+<div class="form-grid">
+<div><label for="employee-username">Nombre de usuario</label><input id="employee-username" name="username" [(ngModel)]="model.username" required minlength="3" maxlength="60" pattern="[a-z0-9._\-]{3,60}" autocomplete="off" placeholder="Ejemplo: maria.ventas" [disabled]="saving()"></div>
+<div><label for="employee-password">Contraseña inicial</label><input id="employee-password" name="password" type="password" [(ngModel)]="model.password" required minlength="8" maxlength="72" autocomplete="new-password" [disabled]="saving()"></div>
+<div class="span-two"><label for="employee-role">Rol</label><select id="employee-role" name="rol" [(ngModel)]="model.rol" required [disabled]="saving()"><option value="LECTOR">Lector — consulta de productos</option><option value="EDITOR">Editor — productos y registro de ventas</option></select><p class="muted">Editor puede crear y editar productos y registrar ventas, pero no eliminar productos ni administrar empleados. Lector solo consulta. Comparte la contraseña inicial directamente con el empleado.</p></div>
+</div>
+@if(form.dirty && issues().length){<ul class="field-errors" aria-live="polite">@for(issue of issues();track issue){<li>{{issue}}</li>}</ul>}
+@if(error()){<p class="form-error" role="alert">{{error()}}</p>}
+<div class="modal-actions"><button class="btn primary" type="submit" [disabled]="form.invalid||issues().length>0||saving()">{{saving()?'Creando…':'Crear empleado'}}</button></div>
+</form></section>
+<section class="panel" style="padding:1.5rem"><div class="page-heading"><div><h2>Cuentas de empleados</h2><p>Las contraseñas no se muestran ni se recuperan desde este listado.</p></div><button class="btn" (click)="load()" [disabled]="loading()">Actualizar</button></div>
+@if(loadError()){<p class="form-error" role="alert">{{loadError()}}</p>}
+@if(loading()){<p role="status">Cargando empleados…</p>}
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>USUARIO</th><th>ROL</th><th>ESTADO</th></tr></thead><tbody>@for(employee of employees();track employee.id){<tr><td>{{employee.id}}</td><td>{{employee.username}}</td><td>{{employee.rol==='EDITOR'?'Editor':'Lector'}}</td><td>{{employee.enabled?'Activo':'Inactivo'}}</td></tr>}</tbody></table></div>
+@if(!loading()&&!loadError()&&!employees().length){<p class="empty">Todavía no hay empleados registrados.</p>}
+</section>

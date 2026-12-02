@@ -15,6 +15,8 @@ export class ProductsComponent {
  money=money;image=imageFor;label=stockLabel;status=stockClass;date=date;
  @ViewChild('dialog') dialog!:ElementRef<HTMLDialogElement>;
  mode=signal<'edit'|'delete'>('edit');error=signal('');notice=signal('');busy=signal(false);id:number|undefined;selected:Producto|null=null;
+ lookupId:number|null=null;lookup=signal<Producto|null>(null);lookupError=signal('');lookupBusy=signal(false);
+ async findById(){if(!this.lookupId||!Number.isSafeInteger(this.lookupId)||this.lookupId<1)return;this.lookupBusy.set(true);this.lookup.set(null);this.lookupError.set('');try{this.lookup.set(await this.store.product(this.lookupId));}catch(e){this.lookupError.set(errorMessage(e));}finally{this.lookupBusy.set(false);}}
  model:ProductoInput=this.blank();
  issues(){return productErrors(this.model);}
  blank():ProductoInput{return {nombre:'',precio:0,stock:0,stockMinimo:0,fechaVencimiento:''};}

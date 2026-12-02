@@ -7,7 +7,7 @@ import { StoreService } from '../core/store.service';
 export class ShellComponent {
  auth=inject(AuthService);store=inject(StoreService);router=inject(Router);title=signal('Resumen');
  today=new Date().toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'});
- constructor(){this.router.events.pipe(takeUntilDestroyed()).subscribe(e=>{if(e instanceof NavigationEnd)this.title.set(({'/inicio':'Resumen','/productos':'Productos','/nueva-venta':'Nueva venta','/ventas':'Historial de ventas'} as Record<string,string>)[e.urlAfterRedirects.split('?')[0]]||'Resumen');});void this.store.refresh();}
+ constructor(){this.router.events.pipe(takeUntilDestroyed()).subscribe(e=>{if(e instanceof NavigationEnd)this.title.set(({'/empleados':'Empleados','/inicio':'Resumen','/productos':'Productos','/nueva-venta':'Nueva venta','/ventas':'Historial de ventas'} as Record<string,string>)[e.urlAfterRedirects.split('?')[0]]||'Resumen');});void this.store.refresh();}
  logout(){this.store.reset();this.auth.logout();}
 }
 

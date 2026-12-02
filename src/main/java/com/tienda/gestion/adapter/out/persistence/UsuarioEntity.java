@@ -19,6 +19,7 @@ public class UsuarioEntity {
     public UsuarioEntity(String username, String passwordHash, Rol rol) {
         this.username = username; this.passwordHash = passwordHash; this.rol = rol;
     }
+    public Long getId() { return id; }
     public String getUsername() { return username; }
     public String getPasswordHash() { return passwordHash; }
     public Rol getRol() { return rol; }

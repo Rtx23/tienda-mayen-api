@@ -19,6 +19,7 @@ export class StoreService {
   saveProduct(body:ProductoInput,id?:number){return firstValueFrom(id?this.http.put<Producto>('/api/productos/'+id,body):this.http.post<Producto>('/api/productos',body));}
   removeProduct(id:number){return firstValueFrom(this.http.delete('/api/productos/'+id));}
   registerSale(items:Item[]){return firstValueFrom(this.http.post<Venta>('/api/ventas',{items}));}
+  product(id:number){return firstValueFrom(this.http.get<Producto>('/api/productos/'+id));}
   sale(id:number){return firstValueFrom(this.http.get<Venta>('/api/ventas/'+id));}
 }
 

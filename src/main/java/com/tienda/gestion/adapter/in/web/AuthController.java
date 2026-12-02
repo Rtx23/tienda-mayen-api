@@ -60,7 +60,10 @@ public class AuthController {
      */
     @PostMapping("/login")
     public ResponseEntity<TokenService.TokenResponse> login(
-            @Valid @RequestBody LoginRequest request) {
+            @Valid @RequestBody LoginRequest request, jakarta.servlet.http.HttpServletRequest servletRequest) {
+
+        if (com.tienda.gestion.config.SecurityAuditFilter.suspicious(request.username()))
+            servletRequest.setAttribute("security.suspiciousInput", true);
 
         // Comprueba el tamaño real de la contraseña codificada en UTF-8.
         if (request.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
