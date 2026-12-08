@@ -1,3 +1,4 @@
+
 # Tienda MAYEN — entrega final, semana 18
 
 Aplicación para gestionar productos, inventario, ventas y empleados. El mismo proyecto evoluciona desde APF1 hasta la entrega final: Angular consume la API Spring Boot y los datos se guardan mediante JPA/Hibernate en PostgreSQL.
